@@ -5,12 +5,12 @@ require_once __DIR__ . '/../../../init.php';
 require_once __DIR__ . '/../../../includes/functions.php';
 
 function apiRequest($url, $method, $data = null) {
-    $api_key = "YOUR_PATHNET_API_KEY_HERE";
+    // $api_key = "no_longer_used";
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
         'Content-Type: application/json',
-        "Authorization: Bearer " . $api_key
+        "Authorization: Bearer " . getAccessToken()
     ]);
     if ($method == "POST") {
         curl_setopt($ch, CURLOPT_POST, true);
@@ -24,6 +24,38 @@ function apiRequest($url, $method, $data = null) {
     }
     curl_close($ch);
     return json_decode($response, true);
+}
+
+function getAccessToken() {
+    $url = 'https://api.path.net/token';
+    $data = http_build_query([
+        'grant_type'    => 'password',
+        'username'      => 'YourUsernameHere',
+        'password'      => 'YourPasswordHere',
+        'scope'         => '',
+        'client_id'     => 'string',
+        'client_secret' => 'string',
+    ]);
+
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'Content-Type: application/x-www-form-urlencoded',
+        'accept: application/json',
+    ]);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+
+    $response = curl_exec($ch);
+    if (curl_errno($ch)) {
+        error_log("cURL error in getAccessToken: " . curl_error($ch));
+        curl_close($ch);
+        return null;
+    }
+    curl_close($ch);
+
+    $responseData = json_decode($response, true);
+    return $responseData['access_token'] ?? null;
 }
 
 function getFirewallRules($ip) {
