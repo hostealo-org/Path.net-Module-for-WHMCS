@@ -36,9 +36,10 @@ This project integrates the [Path.net API](https://path.net) with WHMCS, allowin
 
 2. **Configure API Key**
 
-   Open the `ajax.php` file and go to line 8. Replace the placeholder API key with your actual Path.net API key:
+   Open the `ajax.php` file and go to line 8. Replace the placeholder username and password with your actual Path.net credentials:
    ```php
-   $api_key = "YOUR_PATHNET_API_KEY_HERE";
+     'username'      => 'PathUsername',
+     'password'      => 'PathPassword',
    ```
 
 3. **Set the IP Range**
